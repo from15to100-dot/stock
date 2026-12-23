@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>持股總覽</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307040D'/%3E%3Cpath d='M12 44 A22 22 0 0 1 52 44' fill='none' stroke='%23B98CFF' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='44' r='4' fill='%232EE59D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -17,7 +16,7 @@
     --mono:'Share Tech Mono', ui-monospace, Menlo, monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Noto Sans TC',system-ui,sans-serif;overflow:hidden}
+  html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Noto Sans TC',system-ui,sans-serif}
   [hidden]{display:none !important}
   button{font:inherit;cursor:pointer;border:0;border-radius:10px;color:var(--text);padding:10px 22px;font-size:16px}
   button:disabled{opacity:.5;cursor:default}
@@ -27,14 +26,15 @@
   button.ghost:hover{border-color:var(--accent);color:var(--text)}
 
   /* ── 版面：1920×1080 一屏 ── */
-  .app{height:100vh;display:grid;grid-template-rows:76px 1fr;padding:0 28px 22px;gap:18px}
-  header{display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--border)}
+  .app{min-height:100vh;display:grid;grid-template-rows:auto 1fr;padding:0 clamp(14px,1.5vw,28px) 22px;gap:18px}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;min-height:76px;padding:12px 0;border-bottom:1px solid var(--border)}
   h1{font-size:22px;letter-spacing:1px;font-weight:700}
-  .status{font-size:14px;color:var(--dim);flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status{font-size:14px;color:var(--dim);flex:1 1 320px;min-width:0;text-align:center;line-height:1.5}
   .status.err{color:var(--up)}
   .btns{display:flex;gap:10px}
 
-  .dash{display:grid;grid-template-columns:600px 1fr 1fr;gap:18px;min-height:0}
+  .dash{display:grid;grid-template-columns:1fr 1fr;gap:18px;min-height:0}
+  .summary{grid-column:1 / -1}
   .card{background:linear-gradient(160deg,var(--card2),#120D1F);border:1px solid var(--border);border-radius:18px;padding:24px 28px;display:flex;flex-direction:column;min-height:0;transition:border-color .2s}
   .label{font-size:14px;color:var(--sub);letter-spacing:.5px}
   .mono{font-family:var(--mono)}
@@ -42,29 +42,29 @@
 
   /* 左欄：總覽 */
   .summary{background:linear-gradient(135deg,#2A1850,#120D22 70%);border-color:#4B3580}
-  .sum-main .big{font-family:var(--mono);font-size:76px;line-height:1;margin-top:8px;letter-spacing:-1px}
+  .sum-main .big{font-family:var(--mono);font-size:clamp(44px,5vw,76px);line-height:1;margin-top:8px;letter-spacing:-1px}
   .sum-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:22px;padding-top:20px;border-top:1px solid #3A2C5C}
-  .sum-grid .v{font-family:var(--mono);font-size:26px;margin-top:6px}
+  .sum-grid .v{font-family:var(--mono);font-size:clamp(18px,1.6vw,26px);margin-top:6px}
   .gauge{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
   .gauge svg{width:100%;max-width:440px}
-  .gauge .gv{font-family:var(--mono);font-size:50px;margin-top:-54px}
+  .gauge .gv{font-family:var(--mono);font-size:clamp(32px,3vw,50px);margin-top:-54px}
 
   /* 個股卡 */
   .stock{position:relative}
   .stock-head{display:flex;align-items:baseline;justify-content:space-between}
   .code{font-family:var(--mono);font-size:30px}
   .stock-name{font-size:16px;color:var(--sub)}
-  .pct{font-family:var(--mono);font-size:150px;line-height:1;margin:18px 0 10px;letter-spacing:-2px}
-  .pts-line{display:flex;gap:28px;font-family:var(--mono);font-size:26px}
+  .pct{font-family:var(--mono);font-size:clamp(64px,9vw,150px);line-height:1;margin:18px 0 10px;letter-spacing:-2px}
+  .pts-line{display:flex;flex-wrap:wrap;gap:8px 28px;font-family:var(--mono);font-size:clamp(16px,1.4vw,26px)}
   .rows{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px;margin-top:auto;padding-top:22px;border-top:1px solid var(--border)}
   .rows > div:last-child:nth-child(odd){grid-column:1 / -1}
-  .rows .v{font-family:var(--mono);font-size:28px;margin-top:6px}
+  .rows .v{font-family:var(--mono);font-size:clamp(16px,1.5vw,28px);margin-top:6px}
   .alert{border-color:var(--warn);animation:pulse 1.8s ease-in-out infinite}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 1px var(--warn),0 0 10px rgba(245,213,71,.25)}50%{box-shadow:0 0 0 1px var(--warn),0 0 30px rgba(245,213,71,.45)}}
 
   /* 設定表單：置中 */
-  .setup-wrap{height:100%;display:flex;align-items:center;justify-content:center}
-  .form{width:620px;background:linear-gradient(160deg,var(--card2),#120D1F);border:1px solid var(--border);border-radius:18px;padding:36px 40px}
+  .setup-wrap{padding:24px 0;display:flex;align-items:center;justify-content:center}
+  .form{width:100%;max-width:620px;background:linear-gradient(160deg,var(--card2),#120D1F);border:1px solid var(--border);border-radius:18px;padding:36px 40px}
   .form h2{font-size:24px;margin-bottom:8px}
   .form p{font-size:15px;color:var(--sub);line-height:1.7;margin-bottom:24px}
   .field{margin-bottom:20px}
@@ -75,6 +75,19 @@
   .form .err{color:var(--up);font-size:15px;min-height:22px;margin-bottom:8px}
   .form .actions{display:flex;gap:12px;justify-content:flex-end}
   .form .note{font-size:13px;color:var(--dim);margin-top:16px;line-height:1.6}
+  /* ── 大螢幕（1280px 以上）：一屏三欄 ── */
+  @media (min-width:1280px){
+    html,body{height:100%;overflow:hidden}
+    .app{height:100vh;grid-template-rows:auto 1fr}
+    .dash{grid-template-columns:600px 1fr 1fr;min-height:0}
+    .summary{grid-column:auto;min-height:0}
+  }
+  /* ── 寬度 767px 以下：個股改單欄，避免擠壓 ── */
+  @media (max-width:767px){
+    .dash{grid-template-columns:1fr}
+    .sum-grid{grid-template-columns:1fr 1fr}
+    .sum-grid > div:last-child{grid-column:1 / -1}
+  }
 </style>
 </head>
 <body>
