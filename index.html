@@ -60,7 +60,6 @@
   .rows .v{font-family:var(--mono);font-size:28px;margin-top:6px}
   .alert{border-color:var(--warn);animation:pulse 1.8s ease-in-out infinite}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 1px var(--warn),0 0 10px rgba(245,213,71,.25)}50%{box-shadow:0 0 0 1px var(--warn),0 0 30px rgba(245,213,71,.45)}}
-  .tag{position:absolute;top:22px;right:24px;font-size:14px;color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:4px 10px}
 
   /* 設定表單：置中 */
   .setup-wrap{height:100%;display:flex;align-items:center;justify-content:center}
@@ -151,10 +150,7 @@
       </div>
       <div class="rows">
         <div><div class="label">庫存股數</div><div class="v" id="sh-50">--</div></div>
-        <div><div class="label">庫存總市值</div><div class="v" id="mv-50">--</div></div>
-        <div><div class="label">當日損益</div><div class="v" id="day-50">--</div></div>
       </div>
-      <div class="tag" id="tag-50" hidden>跌幅超過 2%</div>
     </div>
 
     <div class="card stock" id="card-06">
@@ -169,10 +165,7 @@
       </div>
       <div class="rows">
         <div><div class="label">庫存股數</div><div class="v" id="sh-06">--</div></div>
-        <div><div class="label">庫存總市值</div><div class="v" id="mv-06">--</div></div>
-        <div><div class="label">當日損益</div><div class="v" id="day-06">--</div></div>
       </div>
-      <div class="tag" id="tag-06" hidden>跌幅超過 2%</div>
     </div>
 
   </section>
@@ -347,7 +340,7 @@
     var sumMV = 0, sumCost = hold.totalCost, sumDay = 0, complete = true;
 
     ITEMS.forEach(function (item) {
-      var id = item.id, h = hold[id], d = q[id], card = $('card-' + id), tag = $('tag-' + id);
+      var id = item.id, h = hold[id], d = q[id], card = $('card-' + id);
       setVal('sh-' + id, num(h.shares));
 
       if (!d) {
@@ -357,9 +350,7 @@
         $('px-' + id).textContent = '尚未取得報價';
         $('px-' + id).className = 'flat';
         $('chg-' + id).textContent = '';
-        ['mv', 'day'].forEach(function (k) { setVal(k + '-' + id, '--'); });
         card.classList.remove('alert');
-        tag.hidden = true;
         return;
       }
 
@@ -375,11 +366,8 @@
       $('chg-' + id).textContent = '漲跌 ' + signed(d.pts, 2);
       $('chg-' + id).className = cls(d.pts);
 
-      setVal('mv-' + id, num(mv));
-      setVal('day-' + id, signed(day), cls(day));
 
       card.classList.toggle('alert', d.pct <= -2);
-      tag.hidden = d.pct > -2;
     });
 
     if (complete) {
