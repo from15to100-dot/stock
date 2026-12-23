@@ -1,1 +1,407 @@
-<h1>Coming soon</h1>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>持股總覽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07040D; --card:#151023; --card2:#1B1430; --border:#2A2140;
+    --text:#F4F1FA; --sub:#B7AECF; --dim:#8F86A8;
+    --up:#FF4D6D; --down:#2EE59D; --warn:#F5D547; --accent:#B98CFF;
+    --mono:'Share Tech Mono', ui-monospace, Menlo, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',system-ui,sans-serif;min-height:100%}
+  body{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+  .wrap{max-width:480px;margin:0 auto;padding:16px 14px 32px}
+  [hidden]{display:none !important}
+
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  h1{font-size:19px;letter-spacing:.5px}
+  .btns{display:flex;gap:8px}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;color:var(--text);background:var(--card);padding:10px 14px;font-size:14px}
+  button:disabled{opacity:.5;cursor:default}
+  button.primary{background:#3A2470}
+  button.ghost{background:transparent;border:1px solid var(--border);color:var(--sub)}
+
+  .card{background:linear-gradient(160deg,var(--card2),#120D1F);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px}
+  .label{font-size:12px;color:var(--sub);letter-spacing:.5px}
+  .mono{font-family:var(--mono)}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--sub)}
+
+  /* 總覽 */
+  .sum{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}
+  .sum .v{font-family:var(--mono);font-size:18px;margin-top:3px}
+  .sum .wide{grid-column:1 / -1}
+  .sum .big{font-size:30px}
+
+  /* 報酬率儀表 */
+  .gauge{display:flex;flex-direction:column;align-items:center;padding:10px 14px 14px}
+  .gauge svg{width:100%;max-width:300px}
+  .gauge .gv{font-family:var(--mono);font-size:28px;margin-top:-30px}
+
+  /* 個股卡 */
+  .stock-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .stock-name{font-size:14px;color:var(--sub)}
+  .pct{font-family:var(--mono);font-size:44px;line-height:1.1;margin:4px 0 2px}
+  .pts{font-family:var(--mono);font-size:15px}
+  .stock .rows{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+  .stock .rows > div:last-child:nth-child(odd){grid-column:1 / -1}
+  .stock .rows .v{font-family:var(--mono);font-size:15px;margin-top:2px}
+  .alert{border-color:var(--warn);animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 1px var(--warn),0 0 8px rgba(245,213,71,.25)}50%{box-shadow:0 0 0 1px var(--warn),0 0 22px rgba(245,213,71,.5)}}
+  .tag{font-size:12px;color:var(--warn);margin-top:8px}
+
+  .status{font-size:12px;color:var(--dim);text-align:center;margin-top:14px;line-height:1.6;min-height:36px}
+  .status.err{color:var(--up)}
+
+  /* 設定表單 */
+  .form h2{font-size:17px;margin-bottom:6px}
+  .form p{font-size:13px;color:var(--sub);line-height:1.6;margin-bottom:12px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13px;color:var(--sub);margin-bottom:6px}
+  .field input{width:100%;font-family:var(--mono);font-size:17px;background:#0C0817;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:11px 12px}
+  .field input:focus{outline:none;border-color:var(--accent)}
+  .form .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .form .actions{display:flex;gap:10px;margin-top:6px}
+  .form .actions button{flex:1}
+  .form .err{color:var(--up);font-size:13px;min-height:18px;margin-bottom:6px}
+  .note{font-size:12px;color:var(--dim);line-height:1.6;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>持股總覽</h1>
+    <div class="btns" id="top-btns" hidden>
+      <button class="ghost" id="btn-edit">設定</button>
+      <button class="primary" id="btn-refresh">更新</button>
+    </div>
+  </header>
+
+  <!-- 輸入持股 -->
+  <section id="setup" class="card form" hidden>
+    <h2>輸入持股</h2>
+    <p>股數與總成本只存在這台裝置的瀏覽器中，不會上傳到 GitHub 或任何伺服器。</p>
+
+    <div class="field">
+      <label>庫存股數</label>
+      <div class="row2">
+        <input id="in-50-shares" type="text" inputmode="numeric" placeholder="0050 股數">
+        <input id="in-06-shares" type="text" inputmode="numeric" placeholder="006208 股數">
+      </div>
+    </div>
+    <div class="field">
+      <label>總成本（兩檔合計）</label>
+      <input id="in-cost" type="text" inputmode="numeric" placeholder="總成本">
+    </div>
+
+    <div class="err" id="form-err"></div>
+    <div class="actions">
+      <button class="ghost" id="btn-cancel" hidden>取消</button>
+      <button class="primary" id="btn-save">儲存</button>
+    </div>
+    <div class="note">若要清除這台裝置上的資料，請到「設定」按下清除。</div>
+  </section>
+
+  <!-- 儀表板 -->
+  <section id="dash" hidden>
+
+    <div class="card">
+      <div class="sum">
+        <div class="wide"><div class="label">庫存總市值</div><div class="v big" id="total-mv">--</div></div>
+        <div><div class="label">總成本</div><div class="v" id="total-cost">--</div></div>
+        <div><div class="label">總損益</div><div class="v" id="total-pnl">--</div></div>
+        <div class="wide"><div class="label">當日損益</div><div class="v" id="total-day">--</div></div>
+      </div>
+    </div>
+
+    <div class="card gauge">
+      <div class="label">報酬率（-20% ～ +20%）</div>
+      <svg viewBox="0 0 200 110" aria-hidden="true">
+        <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#2A2140" stroke-width="14" stroke-linecap="round" pathLength="100"/>
+        <path id="gauge-arc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#B98CFF" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+      </svg>
+      <div class="gv" id="gauge-val">--</div>
+    </div>
+
+    <div class="card stock" id="card-50">
+      <div class="stock-head">
+        <span class="label">0050</span>
+        <span class="stock-name">元大台灣50</span>
+      </div>
+      <div class="pct flat" id="pct-50">--</div>
+      <div class="pts flat" id="pts-50">--</div>
+      <div class="rows">
+        <div><div class="label">股價</div><div class="v" id="px-50">--</div></div>
+        <div><div class="label">漲跌</div><div class="v" id="chg-50">--</div></div>
+        <div><div class="label">庫存股數</div><div class="v" id="sh-50">--</div></div>
+        <div><div class="label">庫存總市值</div><div class="v" id="mv-50">--</div></div>
+        <div><div class="label">當日損益</div><div class="v" id="day-50">--</div></div>
+      </div>
+      <div class="tag" id="tag-50" hidden>⚠ 跌幅已超過 2%</div>
+    </div>
+
+    <div class="card stock" id="card-06">
+      <div class="stock-head">
+        <span class="label">006208</span>
+        <span class="stock-name">富邦台50</span>
+      </div>
+      <div class="pct flat" id="pct-06">--</div>
+      <div class="pts flat" id="pts-06">--</div>
+      <div class="rows">
+        <div><div class="label">股價</div><div class="v" id="px-06">--</div></div>
+        <div><div class="label">漲跌</div><div class="v" id="chg-06">--</div></div>
+        <div><div class="label">庫存股數</div><div class="v" id="sh-06">--</div></div>
+        <div><div class="label">庫存總市值</div><div class="v" id="mv-06">--</div></div>
+        <div><div class="label">當日損益</div><div class="v" id="day-06">--</div></div>
+      </div>
+      <div class="tag" id="tag-06" hidden>⚠ 跌幅已超過 2%</div>
+    </div>
+
+    <div class="status" id="status"></div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API = 'https://twse-proxy.from-15to100.workers.dev/?ex_ch=';
+  var ITEMS = [
+    { id: '50', code: 'tse_0050.tw' },
+    { id: '06', code: 'tse_006208.tw' }
+  ];
+  var KEY_HOLD = 'portfolio_hold_v3';   // 股數與總成本（只存本機）
+  var KEY_QUOTE = 'portfolio_quote_v2'; // 最後一次報價快取
+
+  var hold = null;   // { '50': {shares}, '06': {shares}, totalCost }
+  var quote = null;  // { fetchedAt, items: { '50': {price, prev, pct, pts}, ... } }
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- 格式 ----------
+  function num(n, d) {
+    return Number(n).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  }
+  function signed(n, d) {
+    return (n >= 0 ? '+' : '-') + num(Math.abs(n), d);
+  }
+  function cls(n) { return n > 0 ? 'up' : n < 0 ? 'down' : 'flat'; }
+  function fmtTime(ms) {
+    var d = new Date(ms), p = function (x) { return (x < 10 ? '0' : '') + x; };
+    return p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  // ---------- 本機儲存 ----------
+  function loadStore() {
+    try { hold = JSON.parse(localStorage.getItem(KEY_HOLD) || 'null'); } catch (e) { hold = null; }
+    try { quote = JSON.parse(localStorage.getItem(KEY_QUOTE) || 'null'); } catch (e) { quote = null; }
+  }
+  function saveHold(h) {
+    hold = h;
+    localStorage.setItem(KEY_HOLD, JSON.stringify(h));
+  }
+  function saveQuote(q) {
+    quote = q;
+    localStorage.setItem(KEY_QUOTE, JSON.stringify(q));
+  }
+
+  // ---------- 表單 ----------
+  function showSetup(prefill) {
+    $('dash').hidden = true;
+    $('setup').hidden = false;
+    $('top-btns').hidden = true;
+    $('btn-cancel').hidden = !hold;
+    $('form-err').textContent = '';
+    if (prefill && hold) {
+      $('in-50-shares').value = hold['50'].shares;
+      $('in-06-shares').value = hold['06'].shares;
+      $('in-cost').value = hold.totalCost;
+    } else {
+      ['in-50-shares', 'in-06-shares', 'in-cost'].forEach(function (i) { $(i).value = ''; });
+    }
+  }
+
+  function readForm() {
+    var s50 = Number($('in-50-shares').value.replace(/,/g, '').trim());
+    var s06 = Number($('in-06-shares').value.replace(/,/g, '').trim());
+    var tc = Number($('in-cost').value.replace(/,/g, '').trim());
+    if (!(s50 >= 0) || !(s06 >= 0) || !(s50 + s06 > 0)) return { error: '請輸入至少一檔的庫存股數' };
+    if (!(tc > 0)) return { error: '請輸入大於 0 的總成本' };
+    return { value: { '50': { shares: s50 }, '06': { shares: s06 }, totalCost: tc } };
+  }
+
+  $('btn-save').addEventListener('click', function () {
+    var r = readForm();
+    if (r.error) { $('form-err').textContent = r.error; return; }
+    saveHold(r.value);
+    showDash();
+  });
+  $('btn-cancel').addEventListener('click', showDash);
+  $('btn-edit').addEventListener('click', function () { showSetup(true); });
+
+  // ---------- 報價 ----------
+  function parseQuote(json) {
+    if (!json || json.rtcode !== '0000' || !json.msgArray || !json.msgArray[0]) {
+      throw new Error('回應格式不正確');
+    }
+    var m = json.msgArray[0];
+    var prev = parseFloat(m.y);
+    var price = parseFloat(m.z);
+    if (!isFinite(price)) {
+      price = m.trade && isFinite(parseFloat(m.trade.z)) ? parseFloat(m.trade.z) : prev;
+    }
+    if (!(prev > 0) || !(price > 0)) throw new Error('價格資料不完整');
+    return { price: price, prev: prev, pts: price - prev, pct: (price - prev) / prev * 100 };
+  }
+
+  function fetchOne(item) {
+    return fetch(API + encodeURIComponent(item.code), { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(parseQuote);
+  }
+
+  var refreshing = false;
+  function refresh() {
+    if (refreshing) return;
+    refreshing = true;
+    $('btn-refresh').disabled = true;
+    setStatus('更新中…');
+
+    var next = { fetchedAt: quote ? quote.fetchedAt : null, items: quote ? Object.assign({}, quote.items) : {} };
+    var fails = [];
+
+    Promise.all(ITEMS.map(function (item) {
+      return fetchOne(item).then(function (q) {
+        next.items[item.id] = q;
+      }).catch(function () {
+        fails.push(item.id);
+      });
+    })).then(function () {
+      if (fails.length < ITEMS.length) next.fetchedAt = Date.now();
+      if (next.fetchedAt) saveQuote(next);
+      render();
+      if (fails.length) {
+        setStatus('部分更新失敗（' + fails.map(function (f) { return f === '50' ? '0050' : '006208'; }).join('、') + '），已保留上一筆報價', true);
+      } else {
+        setStatus('已更新 ' + fmtTime(next.fetchedAt));
+      }
+    }).finally(function () {
+      refreshing = false;
+      $('btn-refresh').disabled = false;
+    });
+  }
+  $('btn-refresh').addEventListener('click', refresh);
+
+  // ---------- 畫面 ----------
+  function setStatus(text, isErr) {
+    var el = $('status');
+    el.textContent = text;
+    el.className = 'status' + (isErr ? ' err' : '');
+  }
+
+  function renderGauge(roi) {
+    var frac = Math.max(0, Math.min(1, (roi + 20) / 40));
+    var arc = $('gauge-arc');
+    arc.setAttribute('stroke-dasharray', (frac * 100).toFixed(2) + ' 100');
+    arc.setAttribute('stroke', roi >= 0 ? '#FF4D6D' : '#2EE59D');
+    var gv = $('gauge-val');
+    gv.textContent = signed(roi, 2) + '%';
+    gv.className = 'gv ' + cls(roi);
+  }
+
+  function setVal(id, text, c) {
+    var el = $(id);
+    el.textContent = text;
+    el.className = 'v' + (c ? ' ' + c : '');
+  }
+
+  function render() {
+    if (!hold) return;
+    var q = quote && quote.items ? quote.items : {};
+    var sumMV = 0, sumCost = hold.totalCost, sumDay = 0, complete = true;
+
+    ITEMS.forEach(function (item) {
+      var id = item.id, h = hold[id], d = q[id], card = $('card-' + id);
+      setVal('sh-' + id, num(h.shares));
+
+      if (!d) {
+        complete = false;
+        $('pct-' + id).textContent = '--';
+        $('pct-' + id).className = 'pct flat';
+        $('pts-' + id).textContent = '尚未取得報價';
+        ['px', 'chg', 'mv', 'day'].forEach(function (k) { setVal(k + '-' + id, '--'); });
+        card.classList.remove('alert');
+        $('tag-' + id).hidden = true;
+        return;
+      }
+
+      var mv = h.shares * d.price;
+      var day = h.shares * d.pts;
+      sumMV += mv;
+      sumDay += day;
+
+      $('pct-' + id).textContent = signed(d.pct, 2) + '%';
+      $('pct-' + id).className = 'pct ' + cls(d.pct);
+      $('pts-' + id).textContent = '';
+      $('pts-' + id).className = 'pts flat';
+
+      setVal('px-' + id, num(d.price, 2));
+      setVal('chg-' + id, signed(d.pts, 2), cls(d.pts));
+      setVal('mv-' + id, num(mv));
+      setVal('day-' + id, signed(day), cls(day));
+
+      card.classList.toggle('alert', d.pct <= -2);
+      $('tag-' + id).hidden = d.pct > -2;
+    });
+
+    if (complete) {
+      var pnl = sumMV - sumCost;
+      var roi = pnl / sumCost * 100;
+      setVal('total-mv', num(sumMV));
+      setVal('total-cost', num(sumCost));
+      setVal('total-pnl', signed(pnl), cls(pnl));
+      setVal('total-day', signed(sumDay), cls(sumDay));
+      renderGauge(roi);
+    } else {
+      setVal('total-mv', '--');
+      setVal('total-cost', num(sumCost));
+      setVal('total-pnl', '--');
+      setVal('total-day', '--');
+      $('gauge-val').textContent = '--';
+      $('gauge-val').className = 'gv';
+      $('gauge-arc').setAttribute('stroke-dasharray', '0 100');
+    }
+
+    if (!quote || !quote.fetchedAt) {
+      setStatus('尚未更新報價，按「更新」取得最新股價');
+    } else {
+      setStatus('上次更新 ' + fmtTime(quote.fetchedAt) + '　（按「更新」重新取得）');
+    }
+  }
+
+  function showDash() {
+    $('setup').hidden = true;
+    $('dash').hidden = false;
+    $('top-btns').hidden = false;
+    render();
+  }
+
+  // ---------- 啟動：不自動呼叫 API，只讀本機資料 ----------
+  loadStore();
+  if (!hold) { showSetup(false); } else { showDash(); }
+})();
+</script>
+</body>
+</html>
