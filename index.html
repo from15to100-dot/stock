@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>持股總覽</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307040D'/%3E%3Cpath d='M12 44 A22 22 0 0 1 52 44' fill='none' stroke='%23B98CFF' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='44' r='4' fill='%232EE59D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -276,11 +275,20 @@
     var m = json.msgArray[0];
     var prev = parseFloat(m.y);
     var price = parseFloat(m.z);
+    var est = false;
     if (!isFinite(price)) {
-      price = m.trade && isFinite(parseFloat(m.trade.z)) ? parseFloat(m.trade.z) : prev;
+      // 無成交價：改用五檔第一檔買價 b（格式如 "88.8500_88.8000_..."）
+      var bid = parseFloat(String(m.b || '').split('_')[0]);
+      if (isFinite(bid) && bid > 0) {
+        price = bid; est = true;
+      } else if (m.trade && isFinite(parseFloat(m.trade.z))) {
+        price = parseFloat(m.trade.z); est = true;
+      } else {
+        price = prev; est = true;
+      }
     }
     if (!(prev > 0) || !(price > 0)) throw new Error('價格資料不完整');
-    return { price: price, prev: prev, pts: price - prev, pct: (price - prev) / prev * 100 };
+    return { price: price, prev: prev, pts: price - prev, pct: (price - prev) / prev * 100, est: est };
   }
 
   function fetchOne(item) {
@@ -386,7 +394,7 @@
 
       $('pct-' + id).textContent = signed(d.pct, 2) + '%';
       $('pct-' + id).className = 'pct ' + cls(d.pct);
-      $('px-' + id).textContent = '股價 ' + num(d.price, 2);
+      $('px-' + id).textContent = '股價 ' + num(d.price, 2) + (d.est ? '（買價）' : '');
       $('px-' + id).className = '';
       $('chg-' + id).textContent = '漲跌 ' + signed(d.pts, 2);
       $('chg-' + id).className = cls(d.pts);
